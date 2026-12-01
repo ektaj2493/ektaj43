@@ -1,277 +1,95 @@
+<body id="myBody" style="background-repeat:repeat; background-size: 80%" background="myBackground01.jpg">
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>t2a24-maze-fred.html</title>
+<h1 align=center><font color=red>t2a24-maze-Ektaj.html</font></h1>
 
-    <style>
-        body {
-            background-color: lightgray;
-            font-family: Arial;
-            text-align: center;
-        }
-
-        #myGameArea {
-            position: relative;
-            width: 900px;
-            max-width: 95%;
-            height: 500px;
-            margin: 20px auto;
-            background-image: url("myBackground01.jpg");
-            background-size: 80%;
-            border: 4px solid black;
-            overflow: hidden;
-        }
-
-        #myPlayer {
-            position: absolute;
-            width: 55px;
-            height: 55px;
-            left: 30px;
-            top: 30px;
-            object-fit: contain;
-            z-index: 2;
-        }
-
-        .myWall {
-            position: absolute;
-            background-color: darkblue;
-            border: 2px solid black;
-        }
-
-        #myGoal {
-            position: absolute;
-            width: 60px;
-            height: 60px;
-            background-color: limegreen;
-            border: 3px solid darkgreen;
-            border-radius: 50%;
-            left: 820px;
-            top: 420px;
-            line-height: 60px;
-            font-size: 25px;
-        }
-
-        button {
-            padding: 10px 18px;
-            margin: 5px;
-            font-size: 16px;
-            cursor: pointer;
-        }
-
-        #myMessage {
-            font-size: 22px;
-            font-weight: bold;
-        }
-    </style>
-</head>
-
-<body>
-
-<h1>t2a24-maze-fred.html</h1>
-<h2>Maze Game</h2>
-
-<p>Use the buttons or arrow keys to reach the finish!</p>
-
-<div id="myMessage">Good luck!</div>
-
-<div id="myGameArea">
-
-    <!-- Player Image -->
-    <img id="myPlayer" src="myImgNew.jpg">
-
-    <!-- Maze Walls -->
-
-    <div class="myWall"
-         style="left:150px; top:0px; width:15px; height:300px;"></div>
-
-    <div class="myWall"
-         style="left:150px; top:350px; width:250px; height:15px;"></div>
-
-    <div class="myWall"
-         style="left:300px; top:100px; width:15px; height:250px;"></div>
-
-    <div class="myWall"
-         style="left:450px; top:0px; width:15px; height:280px;"></div>
-
-    <div class="myWall"
-         style="left:450px; top:350px; width:200px; height:15px;"></div>
-
-    <div class="myWall"
-         style="left:650px; top:150px; width:15px; height:215px;"></div>
-
-    <div class="myWall"
-         style="left:750px; top:0px; width:15px; height:250px;"></div>
-
-    <div id="myGoal">🏁</div>
-
-</div>
-
-<!-- Movement Buttons -->
-
-<div>
-    <button onclick="myMove(0,-25)">Up</button>
-</div>
-
-<div>
-    <button onclick="myMove(-25,0)">Left</button>
-    <button onclick="myMove(25,0)">Right</button>
-</div>
-
-<div>
-    <button onclick="myMove(0,25)">Down</button>
-</div>
-
-<br>
-
-<button onclick="myReset()">Restart Game</button>
-
-<button onclick="myBackgroundMove()">Auto Background Left</button>
 
 <script>
 
-    // Global variables
+   // global variables here
+   let myGlobalX = 0
+   let myClock
 
-    let myGlobalX = 0;
-    let myClock = null;
-    let myGameOver = false;
 
-    let myPlayer = document.getElementById('myPlayer');
-    let myGameArea = document.getElementById('myGameArea');
-    let myMessage = document.getElementById('myMessage');
+   // global functions here
+function myHitOther(my1,my2){
+   left1   = parseInt(document.getElementById(my1).style.left)
+   right1  = left1 + parseInt(document.getElementById(my1).style.width)
+   top1    = parseInt(document.getElementById(my1).style.top)   
+   bottom1 = top1   + parseInt(document.getElementById(my1).style.height)
+   left2   = parseInt(document.getElementById(my2).style.left)
+   right2  = left2 + parseInt(document.getElementById(my2).style.width)
+   top2    = parseInt(document.getElementById(my2).style.top)   
+   bottom2 = top2   + parseInt(document.getElementById(my2).style.height)
+   if ((right1  >=  left2  ) &&      	   
+       (bottom1 >=  top2   ) &&
+       (left1   <=  right2 ) &&
+       (top1    <=  bottom2) ){
+       return true
+   }
+}
 
-    // Move player
 
-    function myMove(myX, myY) {
+function myCheckHit(){
 
-        if (myGameOver) return;
+   if ( myHitOther('myImg01','myImg02') ){
+       //alert('you lose')
+      document.getElementById('myImg01').style.left = '20px'
+   }   
+   
+   if ( myHitOther('myImg01','myImg03') ){
+       //alert('you lose')
+      document.getElementById('myImg01').style.left = '20px'
+   }   
+   
 
-        let myOldLeft = myPlayer.offsetLeft;
-        let myOldTop = myPlayer.offsetTop;
 
-        myPlayer.style.left = (myOldLeft + myX) + 'px';
-        myPlayer.style.top = (myOldTop + myY) + 'px';
+   // YOU WIN and go to next level!
 
-        myCheckHit();
-    }
+   if ( myHitOther('myImg01','myImg04') ){
+       alert('You Win, now go to the next level')
+      document.getElementById('myImg01').style.left = '20px'
+      location = 'https://www.google.ca'
+   }
 
-    // Check if two objects touch
+   // more if statements here
 
-    function myHitOther(my1, my2) {
+}
 
-        let myRect1 = my1.getBoundingClientRect();
-        let myRect2 = my2.getBoundingClientRect();
-
-        return (
-            myRect1.left < myRect2.right &&
-            myRect1.right > myRect2.left &&
-            myRect1.top < myRect2.bottom &&
-            myRect1.bottom > myRect2.top
-        );
-    }
-
-    // Check collisions
-
-    function myCheckHit() {
-
-        let myWalls = document.getElementsByClassName('myWall');
-
-        if (
-            myPlayer.offsetLeft < 0 ||
-            myPlayer.offsetTop < 0 ||
-            myPlayer.offsetLeft + myPlayer.offsetWidth > myGameArea.clientWidth ||
-            myPlayer.offsetTop + myPlayer.offsetHeight > myGameArea.clientHeight
-        ) {
-            myLose();
-            return;
-        }
-
-        for (let i = 0; i < myWalls.length; i++) {
-
-            if (myHitOther(myPlayer, myWalls[i])) {
-                myLose();
-                return;
-            }
-        }
-
-        // Check finish
-
-        if (myHitOther(myPlayer, document.getElementById('myGoal'))) {
-
-            myGameOver = true;
-            myMessage.innerHTML = 'YOU WIN! Great job!';
-            myMessage.style.color = 'green';
-        }
-    }
-
-    // Lose game
-
-    function myLose() {
-
-        myGameOver = true;
-
-        myMessage.innerHTML = 'You hit a wall! Press Restart Game!';
-        myMessage.style.color = 'red';
-    }
-
-    // Restart game
-
-    function myReset() {
-
-        myPlayer.style.left = '30px';
-        myPlayer.style.top = '30px';
-
-        myGameOver = false;
-
-        myMessage.innerHTML = 'Good luck!';
-        myMessage.style.color = 'black';
-    }
-
-    // Move background automatically
-
-    function myBackgroundMove() {
-
-        if (myClock !== null) {
-            clearInterval(myClock);
-            myClock = null;
-            return;
-        }
-
-        myClock = setInterval(function() {
-
-            myGlobalX -= 2;
-
-            myGameArea.style.backgroundPosition =
-                myGlobalX + 'px 0px';
-
-        }, 50);
-    }
-
-    // Keyboard controls
-
-    document.onkeydown = function(event) {
-
-        if (event.key === 'ArrowUp') {
-            myMove(0,-25);
-        }
-
-        if (event.key === 'ArrowDown') {
-            myMove(0,25);
-        }
-
-        if (event.key === 'ArrowLeft') {
-            myMove(-25,0);
-        }
-
-        if (event.key === 'ArrowRight') {
-            myMove(25,0);
-        }
-    };
 
 </script>
 
-</body>
-</html>
+
+
+
+<input type=button value="Auto Background Left" onclick="{
+  clearInterval(myClock)
+  let myTemp = '100px 0px'
+  myClock = setInterval(function(){
+      myGlobalX -= 5
+      myTemp =  myGlobalX + 'px 0px'
+      document.getElementById('myBody').style.backgroundPosition = myTemp
+  }, 100)
+    
+}">
+
+
+<input type=button value="Right" onTouchStart="{this.click(); event.preventDefault();}" onclick="{
+  document.getElementById('myImg01').style.left = parseInt(document.getElementById('myImg01').style.left) + 10 + 'px'
+  myCheckHit()     // checks for all collisions
+}">
+
+<input type=button value="Down" onTouchStart="{this.click(); event.preventDefault();}" onclick="{
+  document.getElementById('myImg01').style.top = parseInt(document.getElementById('myImg01').style.top) + 10 + 'px'
+  myCheckHit()     // checks for all collisions
+}"><br><br>
+
+
+
+
+<img id="myImg01" src="myImgNew.jpg"  style="position:absolute; width:100px; height:80px; left: 50px; top:190px;">
+<img id="myImg02" src="myImgNew.jpg"  style="position:absolute; width:10px; height:200px; left:350px; top:90px;">
+<img id="myImg03" src="myImgNew.jpg"  style="position:absolute; width:200px; height:10px; left:500px; top:400px;">
+<img id="myImg04" src="myImgNew.jpg"  style="position:absolute; width:100px; height:80px; left:800px; top:400px;">
 
 
       
