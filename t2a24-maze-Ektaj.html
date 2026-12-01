@@ -1,114 +1,167 @@
 
 <!DOCTYPE html>
 <html>
-<body id="myBody" style="background-color:lightblue; background-repeat:repeat; background-size:80%;" background="myBackground01.jpg">
+<head>
+    <title>t2a24-maze-Ektaj.html</title>
 
-<h1 align="center" style="color:red;">t2a24-maze-Ektaj.html</h1>
+    <style>
+        body {
+            background-color: lightblue;
+            font-family: Arial;
+        }
+
+        #myGameArea {
+            position: relative;
+            width: 950px;
+            height: 550px;
+            background-color: white;
+            border: 3px solid black;
+            overflow: hidden;
+        }
+
+        .myWall {
+            position: absolute;
+            background-color: black;
+        }
+
+        #myImg01 {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            left: 20px;
+            top: 150px;
+            z-index: 2;
+        }
+
+        #myImg04 {
+            position: absolute;
+            width: 55px;
+            height: 55px;
+            left: 850px;
+            top: 460px;
+            background-color: limegreen;
+            font-size: 35px;
+            text-align: center;
+            line-height: 55px;
+        }
+
+        #myControls {
+            margin-top: 12px;
+            position: relative;
+            z-index: 5;
+        }
+
+        button {
+            padding: 10px;
+            margin: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>My Maze Game</h1>
+
+<div id="myGameArea">
+
+    <img id="myImg01"
+    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Ccircle cx='25' cy='25' r='23' fill='dodgerblue' stroke='black' stroke-width='2'/%3E%3Ccircle cx='18' cy='20' r='3' fill='white'/%3E%3Ccircle cx='32' cy='20' r='3' fill='white'/%3E%3Cpath d='M15 31 Q25 42 35 31' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+
+    <div id="myImg04">🏁</div>
+
+    <!-- Maze walls -->
+    <div class="myWall" style="left:100px; top:0px; width:15px; height:350px;"></div>
+    <div class="myWall" style="left:100px; top:0px; width:250px; height:15px;"></div>
+    <div class="myWall" style="left:220px; top:120px; width:15px; height:300px;"></div>
+    <div class="myWall" style="left:220px; top:120px; width:250px; height:15px;"></div>
+    <div class="myWall" style="left:350px; top:250px; width:15px; height:250px;"></div>
+    <div class="myWall" style="left:470px; top:0px; width:15px; height:350px;"></div>
+    <div class="myWall" style="left:470px; top:0px; width:220px; height:15px;"></div>
+    <div class="myWall" style="left:620px; top:120px; width:15px; height:300px;"></div>
+    <div class="myWall" style="left:620px; top:120px; width:220px; height:15px;"></div>
+    <div class="myWall" style="left:780px; top:250px; width:15px; height:200px;"></div>
+    <div class="myWall" style="left:350px; top:480px; width:270px; height:15px;"></div>
+
+</div>
+
+<div id="myControls">
+    <button onclick="myMoveLeft()">Left</button>
+    <button onclick="myMoveRight()">Right</button>
+    <button onclick="myMoveUp()">Up</button>
+    <button onclick="myMoveDown()">Down</button>
+    <button onclick="myReset()">Reset</button>
+</div>
 
 <script>
 
-   // global variables here
-   let myGlobalX = 0
-   let myClock
+let myPlayer = document.getElementById('myImg01');
 
-   // global functions here
+function myHitOther(myElement1, myElement2) {
+    let myRect1 = myElement1.getBoundingClientRect();
+    let myRect2 = myElement2.getBoundingClientRect();
 
-   function myHitOther(my1,my2){
+    return myRect1.left < myRect2.right &&
+           myRect1.right > myRect2.left &&
+           myRect1.top < myRect2.bottom &&
+           myRect1.bottom > myRect2.top;
+}
 
-      let myRect1 = document.getElementById(my1).getBoundingClientRect()
-      let myRect2 = my2.getBoundingClientRect()
+function myMove(myX, myY) {
+    let myOldLeft = myPlayer.offsetLeft;
+    let myOldTop = myPlayer.offsetTop;
 
-      if (myRect1.right >= myRect2.left &&
-          myRect1.bottom >= myRect2.top &&
-          myRect1.left <= myRect2.right &&
-          myRect1.top <= myRect2.bottom){
-          return true
-      }
+    let myNewLeft = myOldLeft + myX;
+    let myNewTop = myOldTop + myY;
 
-      return false
-   }
+    if (myNewLeft < 0 || myNewLeft > 900 ||
+        myNewTop < 0 || myNewTop > 500) {
+        return;
+    }
 
-   function myCheckHit(){
+    myPlayer.style.left = myNewLeft + 'px';
+    myPlayer.style.top = myNewTop + 'px';
 
-      let myWalls = document.getElementsByClassName('myWall')
+    let myWalls = document.getElementsByClassName('myWall');
 
-      for (let i = 0; i < myWalls.length; i++){
+    for (let myCount = 0; myCount < myWalls.length; myCount++) {
+        if (myHitOther(myPlayer, myWalls[myCount])) {
+            myPlayer.style.left = myOldLeft + 'px';
+            myPlayer.style.top = myOldTop + 'px';
+            return;
+        }
+    }
 
-         if (myHitOther('myImg01',myWalls[i])){
-            document.getElementById('myImg01').style.left = '20px'
-            document.getElementById('myImg01').style.top = '20px'
-            alert('You hit a wall! Try again!')
-            return
-         }
-      }
+    if (myHitOther(myPlayer, document.getElementById('myImg04'))) {
+        alert('You win! Great job!');
+        myReset();
+    }
+}
 
-      if (myHitOther('myImg01',document.getElementById('myImg04'))){
-         alert('You Win!')
-         document.getElementById('myImg01').style.left = '20px'
-         document.getElementById('myImg01').style.top = '20px'
-      }
-   }
+function myMoveLeft() {
+    myMove(-10, 0);
+}
+
+function myMoveRight() {
+    myMove(10, 0);
+}
+
+function myMoveUp() {
+    myMove(0, -10);
+}
+
+function myMoveDown() {
+    myMove(0, 10);
+}
+
+function myReset() {
+    myPlayer.style.left = '20px';
+    myPlayer.style.top = '150px';
+}
 
 </script>
 
-<!-- Buttons -->
-
-<input type="button" value="Auto Background Left" onclick="{
-   clearInterval(myClock)
-   myClock = setInterval(function(){
-      myGlobalX -= 5
-      document.getElementById('myBody').style.backgroundPosition = myGlobalX + 'px 0px'
-   },100)
-}">
-
-<input type="button" value="Right" onclick="{
-   document.getElementById('myImg01').style.left = parseInt(document.getElementById('myImg01').style.left) + 10 + 'px'
-   myCheckHit()
-}">
-
-<input type="button" value="Down" onclick="{
-   document.getElementById('myImg01').style.top = parseInt(document.getElementById('myImg01').style.top) + 10 + 'px'
-   myCheckHit()
-}">
-
-<br><br>
-
-<!-- Player image -->
-
-<img id="myImg01"
-src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'%3E%3Ccircle cx='50' cy='40' r='35' fill='%230078ff' stroke='black' stroke-width='4'/%3E%3Ccircle cx='38' cy='32' r='5' fill='white'/%3E%3Ccircle cx='62' cy='32' r='5' fill='white'/%3E%3Cpath d='M35 50 Q50 68 65 50' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E"
-style="position:absolute; width:50px; height:50px; left:20px; top:150px;">
-
-<!-- Finish -->
-
-<div id="myImg04" style="position:absolute; width:60px; height:60px; left:820px; top:430px; background-color:limegreen; border:3px solid green; text-align:center; font-size:35px;">
-🏁
-</div>
-
-<!-- Maze walls -->
-
-<div class="myWall" style="position:absolute; left:120px; top:80px; width:15px; height:300px; background-color:darkblue;"></div>
-
-<div class="myWall" style="position:absolute; left:120px; top:80px; width:250px; height:15px; background-color:darkblue;"></div>
-
-<div class="myWall" style="position:absolute; left:250px; top:180px; width:15px; height:250px; background-color:darkblue;"></div>
-
-<div class="myWall" style="position:absolute; left:250px; top:180px; width:250px; height:15px; background-color:darkblue;"></div>
-
-<div class="myWall" style="position:absolute; left:380px; top:280px; width:15px; height:200px; background-color:darkblue;"></div>
-
-<div class="myWall" style="position:absolute; left:500px; top:80px; width:15px; height:300px; background-color:darkblue;"></div>
-
-<div class="myWall" style="position:absolute; left:500px; top:80px; width:200px; height:15px; background-color:darkblue;"></div>
-
-<div class="myWall" style="position:absolute; left:650px; top:180px; width:15px; height:250px; background-color:darkblue;"></div>
-
-<div class="myWall" style="position:absolute; left:650px; top:180px; width:200px; height:15px; background-color:darkblue;"></div>
-
-<div class="myWall" style="position:absolute; left:780px; top:280px; width:15px; height:150px; background-color:darkblue;"></div>
-
-<div class="myWall" style="position:absolute; left:400px; top:450px; width:250px; height:15px; background-color:darkblue;"></div>
-
 </body>
 </html>
+
 
