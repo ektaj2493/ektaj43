@@ -1,271 +1,134 @@
 from pathlib import Path
 
-html = r'''<!DOCTYPE html>
-<html lang="en">
+html = '''<!DOCTYPE html>
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>t2a24-maze-fred.html</title>
-<style>
-  body {
-    margin: 0;
-    padding: 10px;
-    background: white;
-    color: black;
-    font-family: "Times New Roman", Times, serif;
-  }
-
-  h1 {
-    text-align: center;
-    color: #c62828;
-    margin: 0 0 18px;
-  }
-
-  .controls {
-    margin: 12px 0;
-  }
-
-  button {
-    margin: 2px;
-    padding: 5px 12px;
-    cursor: pointer;
-  }
-
-  #myMaze {
-    display: grid;
-    grid-template-columns: repeat(11, 38px);
-    grid-template-rows: repeat(9, 38px);
-    gap: 2px;
-    width: max-content;
-    margin: 25px auto 12px;
-    padding: 8px;
-    background: #333;
-    border: 3px solid #333;
-  }
-
-  .cell {
-    width: 38px;
-    height: 38px;
-    background: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: Arial, sans-serif;
-    font-size: 23px;
-  }
-
-  .wall {
-    background: #426b86;
-  }
-
-  .player {
-    background: #ffe082;
-    border-radius: 8px;
-  }
-
-  .finish {
-    background: #a5d6a7;
-    font-size: 22px;
-  }
-
-  #myMessage {
-    text-align: center;
-    min-height: 24px;
-    font-weight: bold;
-  }
-
-  .instructions {
-    text-align: center;
-  }
-
-  @media (max-width: 500px) {
+  <title>t2a24-maze-fred.html</title>
+  <style>
+    body { font-family: Arial; }
+    h1 { text-align: center; color: red; }
     #myMaze {
-      grid-template-columns: repeat(11, 27px);
-      grid-template-rows: repeat(9, 27px);
-      gap: 1px;
-      padding: 5px;
+      display: grid;
+      grid-template-columns: repeat(7, 40px);
+      gap: 2px;
+      width: max-content;
+      margin: 25px auto;
     }
-    .cell {
-      width: 27px;
-      height: 27px;
-      font-size: 18px;
+    .myCell {
+      width: 40px;
+      height: 40px;
+      background: white;
+      border: 1px solid black;
+      text-align: center;
+      line-height: 40px;
     }
-  }
-</style>
+    .myWall { background: gray; }
+    .myPlayer { background: gold; }
+    .myExit { background: lightgreen; }
+    button { margin: 2px; }
+  </style>
 </head>
 
 <body>
-<h1>t2a24-maze-fred.html</h1>
+  <h1>t2a24-maze-fred.html</h1>
 
-<div class="controls">
-  <button type="button" onclick="myAutoMove()">Auto Background</button>
-  <button type="button" onclick="myMove(-1, 0)">Left</button>
-  <button type="button" onclick="myMove(1, 0)">Right</button>
-  <button type="button" onclick="myMove(0, -1)">Up</button>
-  <button type="button" onclick="myMove(0, 1)">Down</button>
-  <button type="button" onclick="myReset()">Reset</button>
-</div>
+  <button onclick="myMove(-1, 0)">Left</button>
+  <button onclick="myMove(1, 0)">Right</button>
+  <button onclick="myMove(0, -1)">Up</button>
+  <button onclick="myMove(0, 1)">Down</button>
+  <button onclick="myReset()">Reset</button>
 
-<p class="instructions">
-  Move the explorer through the maze to reach the green exit.
-  Use the buttons or your keyboard arrow keys.
-</p>
+  <div id="myMaze"></div>
+  <p id="myMessage">Move the yellow player to the green exit!</p>
 
-<div id="myMaze" aria-label="Maze game board"></div>
-<p id="myMessage">Find the exit!</p>
+  <script>
+    // 1 means wall, 0 means open space
+    const myMap = [
+      [0,0,0,1,0,0,0],
+      [1,1,0,1,0,1,0],
+      [0,0,0,0,0,1,0],
+      [0,1,1,1,0,1,0],
+      [0,0,0,1,0,0,0],
+      [1,1,0,1,1,1,0],
+      [0,0,0,0,0,0,0]
+    ];
 
-<script>
-  // 1 = wall, 0 = open path
-  const myMazeMap = [
-    [0,0,1,0,0,0,1,0,0,0,0],
-    [1,0,1,0,1,0,1,0,1,1,0],
-    [1,0,0,0,1,0,0,0,0,1,0],
-    [1,1,1,0,1,1,1,1,0,1,0],
-    [0,0,0,0,0,0,0,1,0,0,0],
-    [0,1,1,1,1,1,0,1,1,1,1],
-    [0,0,0,0,0,1,0,0,0,0,0],
-    [1,1,1,1,0,1,1,1,1,1,0],
-    [0,0,0,0,0,0,0,0,0,1,0]
-  ];
+    let myX = 0;
+    let myY = 0;
+    const myExitX = 6;
+    const myExitY = 6;
 
-  const myStart = { x: 0, y: 0 };
-  const myFinish = { x: 10, y: 8 };
-  let myPlayer = { x: myStart.x, y: myStart.y };
-  let myAutoTimer = null;
+    function myDraw() {
+      const myMaze = document.getElementById("myMaze");
+      myMaze.innerHTML = "";
 
-  function myDrawMaze() {
-    const myMaze = document.getElementById("myMaze");
-    myMaze.innerHTML = "";
+      for (let myYpos = 0; myYpos < 7; myYpos++) {
+        for (let myXpos = 0; myXpos < 7; myXpos++) {
+          const myCell = document.createElement("div");
+          myCell.className = "myCell";
 
-    for (let myY = 0; myY < myMazeMap.length; myY++) {
-      for (let myX = 0; myX < myMazeMap[myY].length; myX++) {
-        const myCell = document.createElement("div");
-        myCell.className = "cell";
+          if (myMap[myYpos][myXpos] === 1) {
+            myCell.classList.add("myWall");
+          }
 
-        if (myMazeMap[myY][myX] === 1) {
-          myCell.classList.add("wall");
+          if (myXpos === myExitX && myYpos === myExitY) {
+            myCell.classList.add("myExit");
+            myCell.textContent = "★";
+          }
+
+          if (myXpos === myX && myYpos === myY) {
+            myCell.className = "myCell myPlayer";
+            myCell.textContent = "P";
+          }
+
+          myMaze.appendChild(myCell);
         }
-
-        if (myX === myFinish.x && myY === myFinish.y) {
-          myCell.classList.add("finish");
-          myCell.textContent = "★";
-          myCell.title = "Exit";
-        }
-
-        if (myX === myPlayer.x && myY === myPlayer.y) {
-          myCell.className = "cell player";
-          myCell.textContent = "🙂";
-          myCell.title = "You";
-        }
-
-        myMaze.appendChild(myCell);
       }
     }
-  }
 
-  function myMove(myChangeX, myChangeY) {
-    if (myAutoTimer !== null) {
-      clearInterval(myAutoTimer);
-      myAutoTimer = null;
-      document.getElementById("myAutoButton").textContent = "Auto Background";
-    }
+    function myMove(myChangeX, myChangeY) {
+      const myNewX = myX + myChangeX;
+      const myNewY = myY + myChangeY;
 
-    const myNewX = myPlayer.x + myChangeX;
-    const myNewY = myPlayer.y + myChangeY;
-
-    if (
-      myNewY < 0 ||
-      myNewY >= myMazeMap.length ||
-      myNewX < 0 ||
-      myNewX >= myMazeMap[0].length ||
-      myMazeMap[myNewY][myNewX] === 1
-    ) {
-      document.getElementById("myMessage").textContent = "That way is blocked. Try another direction!";
-      return;
-    }
-
-    myPlayer.x = myNewX;
-    myPlayer.y = myNewY;
-    myDrawMaze();
-
-    if (myPlayer.x === myFinish.x && myPlayer.y === myFinish.y) {
-      document.getElementById("myMessage").textContent = "You made it to the exit! Great job!";
-      myStopAuto();
-    } else {
-      document.getElementById("myMessage").textContent = "Keep going. Find the green exit!";
-    }
-  }
-
-  function myAutoMove() {
-    if (myAutoTimer !== null) {
-      myStopAuto();
-      return;
-    }
-
-    document.getElementById("myAutoButton").textContent = "Stop Auto";
-    document.getElementById("myMessage").textContent = "Auto mode is moving through the maze.";
-
-    // Follow a known safe path from the start to the exit.
-    const myPath = [
-      [1,0],[1,1],[2,1],[3,1],[3,2],[3,3],[3,4],
-      [4,4],[5,4],[6,4],[6,5],[6,6],[7,6],[8,6],
-      [9,6],[10,6],[10,7],[10,8]
-    ];
-    let myPathIndex = 0;
-
-    myAutoTimer = setInterval(function() {
-      if (myPathIndex >= myPath.length) {
-        myStopAuto();
+      if (myNewX < 0 || myNewX > 6 || myNewY < 0 || myNewY > 6) {
         return;
       }
 
-      const myNext = myPath[myPathIndex];
-      myPlayer.x = myNext[0];
-      myPlayer.y = myNext[1];
-      myPathIndex++;
-      myDrawMaze();
-
-      if (myPlayer.x === myFinish.x && myPlayer.y === myFinish.y) {
-        document.getElementById("myMessage").textContent = "Auto mode reached the exit!";
-        myStopAuto();
+      if (myMap[myNewY][myNewX] === 1) {
+        document.getElementById("myMessage").textContent = "You hit a wall!";
+        return;
       }
-    }, 350);
-  }
 
-  function myStopAuto() {
-    if (myAutoTimer !== null) {
-      clearInterval(myAutoTimer);
-      myAutoTimer = null;
+      myX = myNewX;
+      myY = myNewY;
+      myDraw();
+
+      if (myX === myExitX && myY === myExitY) {
+        document.getElementById("myMessage").textContent = "You escaped the maze!";
+      } else {
+        document.getElementById("myMessage").textContent = "Keep going to the green exit!";
+      }
     }
-    const myAutoButton = document.getElementById("myAutoButton");
-    if (myAutoButton) myAutoButton.textContent = "Auto Background";
-  }
 
-  function myReset() {
-    myStopAuto();
-    myPlayer = { x: myStart.x, y: myStart.y };
-    myDrawMaze();
-    document.getElementById("myMessage").textContent = "Maze reset. Find the exit!";
-  }
+    function myReset() {
+      myX = 0;
+      myY = 0;
+      myDraw();
+      document.getElementById("myMessage").textContent = "Maze reset. Find the exit!";
+    }
 
-  document.getElementById("myAutoButton").onclick = myAutoMove;
+    document.onkeydown = function(myEvent) {
+      if (myEvent.key === "ArrowLeft") myMove(-1, 0);
+      if (myEvent.key === "ArrowRight") myMove(1, 0);
+      if (myEvent.key === "ArrowUp") myMove(0, -1);
+      if (myEvent.key === "ArrowDown") myMove(0, 1);
+    };
 
-  document.onkeydown = function(myEvent) {
-    if (myEvent.key === "ArrowLeft") myMove(-1, 0);
-    if (myEvent.key === "ArrowRight") myMove(1, 0);
-    if (myEvent.key === "ArrowUp") myMove(0, -1);
-    if (myEvent.key === "ArrowDown") myMove(0, 1);
-  };
-
-  myDrawMaze();
-</script>
+    myDraw();
+  </script>
 </body>
-</html>
-'''
-# Fix the auto button to have its required id in markup.
-html = html.replace('<button type="button" onclick="myAutoMove()">Auto Background</button>',
-                    '<button type="button" id="myAutoButton">Auto Background</button>')
+</html>'''
+
 path = Path("/mnt/data/t2a24-maze-fred.html")
 path.write_text(html, encoding="utf-8")
-print(f"Created {path} ({path.stat().st_size:,} bytes)")
-
+print(f"Created simplified maze: {path} ({path.stat().st_size:,} bytes)")
