@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>t2a24-maze-Ektaj.html</title>
+    <title>t2a24-maze-fred.html</title>
 
     <style>
         body {
@@ -49,7 +49,7 @@
             left: 820px;
             top: 420px;
             line-height: 60px;
-            font-size: 20px;
+            font-size: 25px;
         }
 
         button {
@@ -68,16 +68,16 @@
 
 <body>
 
-<h1>t2a24-maze-Ektaj.html</h1>
-
+<h1>t2a24-maze-fred.html</h1>
 <h2>Maze Game</h2>
 
-<p>Use the arrow keys or buttons to reach the green finish!</p>
+<p>Use the buttons or arrow keys to reach the finish!</p>
 
 <div id="myMessage">Good luck!</div>
 
 <div id="myGameArea">
 
+    <!-- Player Image -->
     <img id="myPlayer" src="myImgNew.jpg">
 
     <!-- Maze Walls -->
@@ -110,21 +110,21 @@
 <!-- Movement Buttons -->
 
 <div>
-    <button onclick="myMove(0,-10)">Up</button>
+    <button onclick="myMove(0,-25)">Up</button>
 </div>
 
 <div>
-    <button onclick="myMove(-10,0)">Left</button>
-    <button onclick="myMove(10,0)">Right</button>
+    <button onclick="myMove(-25,0)">Left</button>
+    <button onclick="myMove(25,0)">Right</button>
 </div>
 
 <div>
-    <button onclick="myMove(0,10)">Down</button>
+    <button onclick="myMove(0,25)">Down</button>
 </div>
 
 <br>
 
-<button onclick="myReset()">Reset Game</button>
+<button onclick="myReset()">Restart Game</button>
 
 <button onclick="myBackgroundMove()">Auto Background Left</button>
 
@@ -176,8 +176,6 @@
 
         let myWalls = document.getElementsByClassName('myWall');
 
-        // Check game boundaries
-
         if (
             myPlayer.offsetLeft < 0 ||
             myPlayer.offsetTop < 0 ||
@@ -187,8 +185,6 @@
             myLose();
             return;
         }
-
-        // Check every wall
 
         for (let i = 0; i < myWalls.length; i++) {
 
@@ -205,8 +201,6 @@
             myGameOver = true;
             myMessage.innerHTML = 'YOU WIN! Great job!';
             myMessage.style.color = 'green';
-
-            clearInterval(myClock);
         }
     }
 
@@ -216,11 +210,11 @@
 
         myGameOver = true;
 
-        myMessage.innerHTML = 'You hit a wall! Try again!';
+        myMessage.innerHTML = 'You hit a wall! Press Restart Game!';
         myMessage.style.color = 'red';
     }
 
-    // Reset game
+    // Restart game
 
     function myReset() {
 
@@ -258,19 +252,19 @@
     document.onkeydown = function(event) {
 
         if (event.key === 'ArrowUp') {
-            myMove(0,-10);
+            myMove(0,-25);
         }
 
         if (event.key === 'ArrowDown') {
-            myMove(0,10);
+            myMove(0,25);
         }
 
         if (event.key === 'ArrowLeft') {
-            myMove(-10,0);
+            myMove(-25,0);
         }
 
         if (event.key === 'ArrowRight') {
-            myMove(10,0);
+            myMove(25,0);
         }
     };
 
@@ -278,3 +272,6 @@
 
 </body>
 </html>
+
+
+      
