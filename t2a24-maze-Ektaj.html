@@ -157,9 +157,5 @@ html = f'''<!DOCTYPE html>
   </script>
 </body>
 </html>
-'''
 
-path = Path("/mnt/data/t2a24-maze-fred.html")
-path.write_text(html, encoding="utf-8")
-print(f"Updated maze with built-in player and exit images: {path} ({path.stat().st_size:,} bytes)")
 
