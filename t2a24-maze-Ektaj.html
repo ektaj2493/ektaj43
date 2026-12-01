@@ -1,236 +1,280 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-  <meta charset="UTF-8">
-  <title>t2a24-maze-fred.html</title>
+    <title>t2a24-maze-fred.html</title>
 
-  <style>
-    body {
-      font-family: Arial;
-    }
+    <style>
+        body {
+            background-color: lightgray;
+            font-family: Arial;
+            text-align: center;
+        }
 
-    h1 {
-      text-align: center;
-      color: red;
-    }
+        #myGameArea {
+            position: relative;
+            width: 900px;
+            max-width: 95%;
+            height: 500px;
+            margin: 20px auto;
+            background-image: url("myBackground01.jpg");
+            background-size: 80%;
+            border: 4px solid black;
+            overflow: hidden;
+        }
 
-    #myMaze {
-      display: grid;
-      grid-template-columns: repeat(7, 45px);
-      gap: 2px;
-      width: max-content;
-      margin: 20px auto;
-    }
+        #myPlayer {
+            position: absolute;
+            width: 55px;
+            height: 55px;
+            left: 30px;
+            top: 30px;
+            object-fit: contain;
+            z-index: 2;
+        }
 
-    .myCell {
-      width: 45px;
-      height: 45px;
-      border: 1px solid black;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: white;
-    }
+        .myWall {
+            position: absolute;
+            background-color: darkblue;
+            border: 2px solid black;
+        }
 
-    .myWall {
-      background: gray;
-    }
+        #myGoal {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background-color: limegreen;
+            border: 3px solid darkgreen;
+            border-radius: 50%;
+            left: 820px;
+            top: 420px;
+            line-height: 60px;
+            font-size: 20px;
+        }
 
-    .myPlayer {
-      background: gold;
-    }
+        button {
+            padding: 10px 18px;
+            margin: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
 
-    .myExit {
-      background: lightgreen;
-    }
-
-    .myCell img {
-      width: 38px;
-      height: 38px;
-    }
-
-    button {
-      margin: 3px;
-      padding: 5px 12px;
-    }
-  </style>
+        #myMessage {
+            font-size: 22px;
+            font-weight: bold;
+        }
+    </style>
 </head>
 
 <body>
 
-  <h1>t2a24-maze-fred.html</h1>
+<h1>t2a24-maze-fred.html</h1>
 
-  <button onclick="myMove(-1, 0)">Left</button>
-  <button onclick="myMove(1, 0)">Right</button>
-  <button onclick="myMove(0, -1)">Up</button>
-  <button onclick="myMove(0, 1)">Down</button>
-  <button onclick="myReset()">Reset</button>
+<h2>Maze Game</h2>
 
-  <div id="myMaze"></div>
+<p>Use the arrow keys or buttons to reach the green finish!</p>
 
-  <p id="myMessage">Move the player to the exit!</p>
+<div id="myMessage">Good luck!</div>
 
-  <script>
+<div id="myGameArea">
 
-    // Player picture
-    const myPlayerImage = 
-      "data:image/svg+xml;charset=utf-8," +
-      encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
-        '<circle cx="32" cy="32" r="29" fill="#f5c66a" stroke="#70451f" stroke-width="3"/>' +
-        '<circle cx="22" cy="25" r="4"/>' +
-        '<circle cx="42" cy="25" r="4"/>' +
-        '<path d="M20 40 Q32 53 44 40" fill="none" stroke="#222" stroke-width="4" stroke-linecap="round"/>' +
-        '</svg>'
-      );
+    <img id="myPlayer" src="myImgNew.jpg">
 
-    // Exit picture
-    const myExitImage =
-      "data:image/svg+xml;charset=utf-8," +
-      encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
-        '<rect x="7" y="5" width="50" height="54" rx="4" fill="#a5d6a7" stroke="#26733b" stroke-width="3"/>' +
-        '<path d="M24 5 V59" stroke="#26733b" stroke-width="3"/>' +
-        '<path d="M30 32 H49 M42 25 L49 32 L42 39" fill="none" stroke="#176b35" stroke-width="5" stroke-linecap="round"/>' +
-        '</svg>'
-      );
+    <!-- Maze Walls -->
 
-    // 1 = wall, 0 = open path
-    const myMap = [
-      [0,0,0,1,0,0,0],
-      [1,1,0,1,0,1,0],
-      [0,0,0,0,0,1,0],
-      [0,1,1,1,0,1,0],
-      [0,0,0,1,0,0,0],
-      [1,1,0,1,1,1,0],
-      [0,0,0,0,0,0,0]
-    ];
+    <div class="myWall"
+         style="left:150px; top:0px; width:15px; height:300px;"></div>
 
-    let myX = 0;
-    let myY = 0;
-    let myWon = false;
+    <div class="myWall"
+         style="left:150px; top:350px; width:250px; height:15px;"></div>
 
-    function myDraw() {
-      const myMaze = document.getElementById("myMaze");
+    <div class="myWall"
+         style="left:300px; top:100px; width:15px; height:250px;"></div>
 
-      myMaze.innerHTML = "";
+    <div class="myWall"
+         style="left:450px; top:0px; width:15px; height:280px;"></div>
 
-      for (let myRow = 0; myRow < 7; myRow++) {
-        for (let myCol = 0; myCol < 7; myCol++) {
+    <div class="myWall"
+         style="left:450px; top:350px; width:200px; height:15px;"></div>
 
-          const myCell = document.createElement("div");
-          myCell.className = "myCell";
+    <div class="myWall"
+         style="left:650px; top:150px; width:15px; height:215px;"></div>
 
-          if (myMap[myRow][myCol] === 1) {
-            myCell.classList.add("myWall");
-          }
+    <div class="myWall"
+         style="left:750px; top:0px; width:15px; height:250px;"></div>
 
-          // Draw the exit
-          if (myCol === 6 && myRow === 6) {
-            myCell.classList.add("myExit");
+    <div id="myGoal">🏁</div>
 
-            const myExit = document.createElement("img");
-            myExit.src = myExitImage;
-            myExit.alt = "Exit door";
+</div>
 
-            myCell.appendChild(myExit);
-          }
+<!-- Movement Buttons -->
 
-          // Draw the player
-          if (myCol === myX && myRow === myY) {
-            myCell.className = "myCell myPlayer";
+<div>
+    <button onclick="myMove(0,-10)">Up</button>
+</div>
 
-            const myPlayer = document.createElement("img");
-            myPlayer.src = myPlayerImage;
-            myPlayer.alt = "Player";
+<div>
+    <button onclick="myMove(-10,0)">Left</button>
+    <button onclick="myMove(10,0)">Right</button>
+</div>
 
-            myCell.appendChild(myPlayer);
-          }
+<div>
+    <button onclick="myMove(0,10)">Down</button>
+</div>
 
-          myMaze.appendChild(myCell);
+<br>
+
+<button onclick="myReset()">Reset Game</button>
+
+<button onclick="myBackgroundMove()">Auto Background Left</button>
+
+<script>
+
+    // Global variables
+
+    let myGlobalX = 0;
+    let myClock = null;
+    let myGameOver = false;
+
+    let myPlayer = document.getElementById('myPlayer');
+    let myGameArea = document.getElementById('myGameArea');
+    let myMessage = document.getElementById('myMessage');
+
+    // Move player
+
+    function myMove(myX, myY) {
+
+        if (myGameOver) return;
+
+        let myOldLeft = myPlayer.offsetLeft;
+        let myOldTop = myPlayer.offsetTop;
+
+        myPlayer.style.left = (myOldLeft + myX) + 'px';
+        myPlayer.style.top = (myOldTop + myY) + 'px';
+
+        myCheckHit();
+    }
+
+    // Check if two objects touch
+
+    function myHitOther(my1, my2) {
+
+        let myRect1 = my1.getBoundingClientRect();
+        let myRect2 = my2.getBoundingClientRect();
+
+        return (
+            myRect1.left < myRect2.right &&
+            myRect1.right > myRect2.left &&
+            myRect1.top < myRect2.bottom &&
+            myRect1.bottom > myRect2.top
+        );
+    }
+
+    // Check collisions
+
+    function myCheckHit() {
+
+        let myWalls = document.getElementsByClassName('myWall');
+
+        // Check game boundaries
+
+        if (
+            myPlayer.offsetLeft < 0 ||
+            myPlayer.offsetTop < 0 ||
+            myPlayer.offsetLeft + myPlayer.offsetWidth > myGameArea.clientWidth ||
+            myPlayer.offsetTop + myPlayer.offsetHeight > myGameArea.clientHeight
+        ) {
+            myLose();
+            return;
         }
-      }
+
+        // Check every wall
+
+        for (let i = 0; i < myWalls.length; i++) {
+
+            if (myHitOther(myPlayer, myWalls[i])) {
+                myLose();
+                return;
+            }
+        }
+
+        // Check finish
+
+        if (myHitOther(myPlayer, document.getElementById('myGoal'))) {
+
+            myGameOver = true;
+            myMessage.innerHTML = 'YOU WIN! Great job!';
+            myMessage.style.color = 'green';
+
+            clearInterval(myClock);
+        }
     }
 
-    function myMove(myChangeX, myChangeY) {
+    // Lose game
 
-      if (myWon) {
-        return;
-      }
+    function myLose() {
 
-      const myNewX = myX + myChangeX;
-      const myNewY = myY + myChangeY;
+        myGameOver = true;
 
-      // Check maze boundaries
-      if (
-        myNewX < 0 || myNewX > 6 ||
-        myNewY < 0 || myNewY > 6
-      ) {
-        return;
-      }
-
-      // Check for walls
-      if (myMap[myNewY][myNewX] === 1) {
-        document.getElementById("myMessage").textContent =
-          "There is a wall there!";
-        return;
-      }
-
-      myX = myNewX;
-      myY = myNewY;
-
-      myDraw();
-
-      // Check if player reached the exit
-      if (myX === 6 && myY === 6) {
-        myWon = true;
-
-        document.getElementById("myMessage").textContent =
-          "You escaped the maze! Congratulations!";
-      } else {
-        document.getElementById("myMessage").textContent =
-          "Keep going to the exit!";
-      }
+        myMessage.innerHTML = 'You hit a wall! Try again!';
+        myMessage.style.color = 'red';
     }
+
+    // Reset game
 
     function myReset() {
-      myX = 0;
-      myY = 0;
-      myWon = false;
 
-      myDraw();
+        myPlayer.style.left = '30px';
+        myPlayer.style.top = '30px';
 
-      document.getElementById("myMessage").textContent =
-        "Maze reset. Find the exit!";
+        myGameOver = false;
+
+        myMessage.innerHTML = 'Good luck!';
+        myMessage.style.color = 'black';
+    }
+
+    // Move background automatically
+
+    function myBackgroundMove() {
+
+        if (myClock !== null) {
+            clearInterval(myClock);
+            myClock = null;
+            return;
+        }
+
+        myClock = setInterval(function() {
+
+            myGlobalX -= 2;
+
+            myGameArea.style.backgroundPosition =
+                myGlobalX + 'px 0px';
+
+        }, 50);
     }
 
     // Keyboard controls
-    document.onkeydown = function(myEvent) {
 
-      if (myEvent.key === "ArrowLeft") {
-        myMove(-1, 0);
-      }
+    document.onkeydown = function(event) {
 
-      if (myEvent.key === "ArrowRight") {
-        myMove(1, 0);
-      }
+        if (event.key === 'ArrowUp') {
+            myMove(0,-10);
+        }
 
-      if (myEvent.key === "ArrowUp") {
-        myMove(0, -1);
-      }
+        if (event.key === 'ArrowDown') {
+            myMove(0,10);
+        }
 
-      if (myEvent.key === "ArrowDown") {
-        myMove(0, 1);
-      }
+        if (event.key === 'ArrowLeft') {
+            myMove(-10,0);
+        }
+
+        if (event.key === 'ArrowRight') {
+            myMove(10,0);
+        }
     };
 
-    // Start the maze
-    myDraw();
-
-  </script>
+</script>
 
 </body>
 </html>
-
-
