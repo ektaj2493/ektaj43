@@ -1,161 +1,174 @@
+from pathlib import Path
+from PIL import Image, ImageDraw
+import io, base64
 
-player_svg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<circle cx="32" cy="32" r="29" fill="#f3c96b" stroke="#7a4b20" stroke-width="3"/>
-<circle cx="22" cy="25" r="4" fill="#222"/>
-<circle cx="42" cy="25" r="4" fill="#222"/>
-<path d="M20 39 Q32 53 44 39" fill="none" stroke="#222" stroke-width="4" stroke-linecap="round"/>
-</svg>'''
-exit_svg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<rect x="7" y="5" width="50" height="54" rx="5" fill="#a5d6a7" stroke="#26733b" stroke-width="3"/>
-<path d="M24 5 V59" stroke="#26733b" stroke-width="3"/>
-<path d="M30 32 H49 M42 25 L49 32 L42 39" fill="none" stroke="#176b35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>'''
-player_uri = "data:image/svg+xml;base64," + base64.b64encode(player_svg.encode()).decode()
-exit_uri = "data:image/svg+xml;base64," + base64.b64encode(exit_svg.encode()).decode()
+def make_player_png():
+    im = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse((8, 8, 88, 88), fill="#f5c66a", outline="#70451f", width=5)
+    d.ellipse((29, 33, 38, 44), fill="#222222")
+    d.ellipse((58, 33, 67, 44), fill="#222222")
+    d.arc((28, 42, 68, 72), start=15, end=165, fill="#222222", width=5)
+    return im
+
+def make_exit_png():
+    im = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((12, 5, 84, 91), radius=5, fill="#b7e4bd", outline="#236b37", width=5)
+    d.line((29, 7, 29, 89), fill="#236b37", width=4)
+    d.ellipse((70, 46, 76, 52), fill="#236b37")
+    d.line((39, 49, 70, 49), fill="#176b35", width=6)
+    d.polygon([(61, 37), (75, 49), (61, 61)], fill="#176b35")
+    return im
+
+def png_data(im):
+    b = io.BytesIO()
+    im.save(b, format="PNG")
+    return "data:image/png;base64," + base64.b64encode(b.getvalue()).decode("ascii")
+
+player_src = png_data(make_player_png())
+exit_src = png_data(make_exit_png())
 
 html = f'''<!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>t2a24-maze-Ektaj.html</title>
-  <style>
-    body {{ font-family: Arial; }}
-    h1 {{ text-align: center; color: red; }}
-    #myMaze {{
-      display: grid;
-      grid-template-columns: repeat(7, 40px);
-      gap: 2px;
-      width: max-content;
-      margin: 25px auto;
-    }}
-    .myCell {{
-      width: 40px;
-      height: 40px;
-      background: white;
-      border: 1px solid black;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }}
-    .myWall {{ background: gray; }}
-    .myPlayer {{ background: gold; }}
-    .myExit {{ background: lightgreen; }}
-    .myCell img {{
-      width: 34px;
-      height: 34px;
-      object-fit: contain;
-    }}
-    button {{ margin: 2px; }}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>t2a24-maze-fred.html</title>
+<style>
+body {{ font-family: Arial, sans-serif; }}
+h1 {{ text-align: center; color: red; }}
+#myMaze {{
+  display: grid;
+  grid-template-columns: repeat(7, 44px);
+  gap: 2px;
+  width: max-content;
+  margin: 20px auto;
+}}
+.myCell {{
+  width: 44px;
+  height: 44px;
+  border: 1px solid black;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}}
+.myWall {{ background: gray; }}
+.myPlayer {{ background: #ffe08a; }}
+.myExit {{ background: lightgreen; }}
+.myCell img {{ width: 38px; height: 38px; display: block; }}
+button {{ margin: 2px; }}
+</style>
 </head>
-
 <body>
-  <h1>t2a24-maze-fred.html</h1>
+<h1>t2a24-maze-fred.html</h1>
 
-  <button onclick="myMove(-1, 0)">Left</button>
-  <button onclick="myMove(1, 0)">Right</button>
-  <button onclick="myMove(0, -1)">Up</button>
-  <button onclick="myMove(0, 1)">Down</button>
-  <button onclick="myReset()">Reset</button>
+<button onclick="myMove(-1, 0)">Left</button>
+<button onclick="myMove(1, 0)">Right</button>
+<button onclick="myMove(0, -1)">Up</button>
+<button onclick="myMove(0, 1)">Down</button>
+<button onclick="myReset()">Reset</button>
 
-  <div id="myMaze"></div>
-  <p id="myMessage">Move the explorer to the green exit!</p>
+<div id="myMaze"></div>
+<p id="myMessage">Move the player to the exit.</p>
 
-  <script>
-    // These are small SVG image files built into the webpage.
-    const myPlayerImage = "{player_uri}";
-    const myExitImage = "{exit_uri}";
+<script>
+// These are PNG pictures saved inside this HTML file.
+const myPlayerPicture = "{player_src}";
+const myExitPicture = "{exit_src}";
 
-    // 1 means wall, 0 means open space
-    const myMap = [
-      [0,0,0,1,0,0,0],
-      [1,1,0,1,0,1,0],
-      [0,0,0,0,0,1,0],
-      [0,1,1,1,0,1,0],
-      [0,0,0,1,0,0,0],
-      [1,1,0,1,1,1,0],
-      [0,0,0,0,0,0,0]
-    ];
+// 1 = wall, 0 = path
+const myMap = [
+  [0,0,0,1,0,0,0],
+  [1,1,0,1,0,1,0],
+  [0,0,0,0,0,1,0],
+  [0,1,1,1,0,1,0],
+  [0,0,0,1,0,0,0],
+  [1,1,0,1,1,1,0],
+  [0,0,0,0,0,0,0]
+];
 
-    let myX = 0;
-    let myY = 0;
-    const myExitX = 6;
-    const myExitY = 6;
+let myX = 0;
+let myY = 0;
 
-    function myDraw() {{
-      const myMaze = document.getElementById("myMaze");
-      myMaze.innerHTML = "";
+function myDraw() {{
+  const myMaze = document.getElementById("myMaze");
+  myMaze.innerHTML = "";
 
-      for (let myYpos = 0; myYpos < 7; myYpos++) {{
-        for (let myXpos = 0; myXpos < 7; myXpos++) {{
-          const myCell = document.createElement("div");
-          myCell.className = "myCell";
+  for (let myRow = 0; myRow < 7; myRow++) {{
+    for (let myCol = 0; myCol < 7; myCol++) {{
+      const myCell = document.createElement("div");
+      myCell.className = "myCell";
 
-          if (myMap[myYpos][myXpos] === 1) {{
-            myCell.classList.add("myWall");
-          }}
-
-          if (myXpos === myExitX && myYpos === myExitY) {{
-            myCell.classList.add("myExit");
-            const myExit = document.createElement("img");
-            myExit.src = myExitImage;
-            myExit.alt = "Maze exit";
-            myCell.appendChild(myExit);
-          }}
-
-          if (myXpos === myX && myYpos === myY) {{
-            myCell.className = "myCell myPlayer";
-            const myPlayer = document.createElement("img");
-            myPlayer.src = myPlayerImage;
-            myPlayer.alt = "Player";
-            myCell.appendChild(myPlayer);
-          }}
-
-          myMaze.appendChild(myCell);
-        }}
+      if (myMap[myRow][myCol] === 1) {{
+        myCell.classList.add("myWall");
       }}
+
+      if (myCol === 6 && myRow === 6) {{
+        myCell.classList.add("myExit");
+        const myExitImg = document.createElement("img");
+        myExitImg.src = myExitPicture;
+        myExitImg.alt = "Exit door picture";
+        myCell.appendChild(myExitImg);
+      }}
+
+      if (myCol === myX && myRow === myY) {{
+        myCell.className = "myCell myPlayer";
+        const myPlayerImg = document.createElement("img");
+        myPlayerImg.src = myPlayerPicture;
+        myPlayerImg.alt = "Player picture";
+        myCell.appendChild(myPlayerImg);
+      }}
+
+      myMaze.appendChild(myCell);
     }}
+  }}
+}}
 
-    function myMove(myChangeX, myChangeY) {{
-      const myNewX = myX + myChangeX;
-      const myNewY = myY + myChangeY;
+function myMove(myChangeX, myChangeY) {{
+  const myNewX = myX + myChangeX;
+  const myNewY = myY + myChangeY;
 
-      if (myNewX < 0 || myNewX > 6 || myNewY < 0 || myNewY > 6) {{
-        return;
-      }}
+  if (myNewX < 0 || myNewX > 6 || myNewY < 0 || myNewY > 6) return;
 
-      if (myMap[myNewY][myNewX] === 1) {{
-        document.getElementById("myMessage").textContent = "You hit a wall!";
-        return;
-      }}
+  if (myMap[myNewY][myNewX] === 1) {{
+    document.getElementById("myMessage").textContent = "There is a wall there!";
+    return;
+  }}
 
-      myX = myNewX;
-      myY = myNewY;
-      myDraw();
+  myX = myNewX;
+  myY = myNewY;
+  myDraw();
 
-      if (myX === myExitX && myY === myExitY) {{
-        document.getElementById("myMessage").textContent = "You escaped the maze!";
-      }} else {{
-        document.getElementById("myMessage").textContent = "Keep going to the green exit!";
-      }}
-    }}
+  if (myX === 6 && myY === 6) {{
+    document.getElementById("myMessage").textContent = "You reached the exit!";
+  }} else {{
+    document.getElementById("myMessage").textContent = "Keep going to the exit!";
+  }}
+}}
 
-    function myReset() {{
-      myX = 0;
-      myY = 0;
-      myDraw();
-      document.getElementById("myMessage").textContent = "Maze reset. Find the exit!";
-    }}
+function myReset() {{
+  myX = 0;
+  myY = 0;
+  myDraw();
+  document.getElementById("myMessage").textContent = "Maze reset. Find the exit!";
+}}
 
-    document.onkeydown = function(myEvent) {{
-      if (myEvent.key === "ArrowLeft") myMove(-1, 0);
-      if (myEvent.key === "ArrowRight") myMove(1, 0);
-      if (myEvent.key === "ArrowUp") myMove(0, -1);
-      if (myEvent.key === "ArrowDown") myMove(0, 1);
-    }};
+document.onkeydown = function(myEvent) {{
+  if (myEvent.key === "ArrowLeft") myMove(-1, 0);
+  if (myEvent.key === "ArrowRight") myMove(1, 0);
+  if (myEvent.key === "ArrowUp") myMove(0, -1);
+  if (myEvent.key === "ArrowDown") myMove(0, 1);
+}};
 
-    myDraw();
-  </script>
+myDraw();
+</script>
 </body>
 </html>
+'''
 
+out = Path("/mnt/data/t2a24-maze-fred.html")
+out.write_text(html, encoding="utf-8")
+print(f"Created PNG-image version: {out} ({out.stat().st_size:,} bytes)")
 
