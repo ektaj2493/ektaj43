@@ -1,30 +1,52 @@
+from pathlib import Path
+import base64
 
-html = '''<!DOCTYPE html>
+player_svg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<circle cx="32" cy="32" r="29" fill="#f3c96b" stroke="#7a4b20" stroke-width="3"/>
+<circle cx="22" cy="25" r="4" fill="#222"/>
+<circle cx="42" cy="25" r="4" fill="#222"/>
+<path d="M20 39 Q32 53 44 39" fill="none" stroke="#222" stroke-width="4" stroke-linecap="round"/>
+</svg>'''
+exit_svg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<rect x="7" y="5" width="50" height="54" rx="5" fill="#a5d6a7" stroke="#26733b" stroke-width="3"/>
+<path d="M24 5 V59" stroke="#26733b" stroke-width="3"/>
+<path d="M30 32 H49 M42 25 L49 32 L42 39" fill="none" stroke="#176b35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>'''
+player_uri = "data:image/svg+xml;base64," + base64.b64encode(player_svg.encode()).decode()
+exit_uri = "data:image/svg+xml;base64," + base64.b64encode(exit_svg.encode()).decode()
+
+html = f'''<!DOCTYPE html>
 <html>
 <head>
   <title>t2a24-maze-fred.html</title>
   <style>
-    body { font-family: Arial; }
-    h1 { text-align: center; color: red; }
-    #myMaze {
+    body {{ font-family: Arial; }}
+    h1 {{ text-align: center; color: red; }}
+    #myMaze {{
       display: grid;
       grid-template-columns: repeat(7, 40px);
       gap: 2px;
       width: max-content;
       margin: 25px auto;
-    }
-    .myCell {
+    }}
+    .myCell {{
       width: 40px;
       height: 40px;
       background: white;
       border: 1px solid black;
-      text-align: center;
-      line-height: 40px;
-    }
-    .myWall { background: gray; }
-    .myPlayer { background: gold; }
-    .myExit { background: lightgreen; }
-    button { margin: 2px; }
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }}
+    .myWall {{ background: gray; }}
+    .myPlayer {{ background: gold; }}
+    .myExit {{ background: lightgreen; }}
+    .myCell img {{
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }}
+    button {{ margin: 2px; }}
   </style>
 </head>
 
@@ -38,9 +60,13 @@ html = '''<!DOCTYPE html>
   <button onclick="myReset()">Reset</button>
 
   <div id="myMaze"></div>
-  <p id="myMessage">Move the yellow player to the green exit!</p>
+  <p id="myMessage">Move the explorer to the green exit!</p>
 
   <script>
+    // These are small SVG image files built into the webpage.
+    const myPlayerImage = "{player_uri}";
+    const myExitImage = "{exit_uri}";
+
     // 1 means wall, 0 means open space
     const myMap = [
       [0,0,0,1,0,0,0],
@@ -57,74 +83,85 @@ html = '''<!DOCTYPE html>
     const myExitX = 6;
     const myExitY = 6;
 
-    function myDraw() {
+    function myDraw() {{
       const myMaze = document.getElementById("myMaze");
       myMaze.innerHTML = "";
 
-      for (let myYpos = 0; myYpos < 7; myYpos++) {
-        for (let myXpos = 0; myXpos < 7; myXpos++) {
+      for (let myYpos = 0; myYpos < 7; myYpos++) {{
+        for (let myXpos = 0; myXpos < 7; myXpos++) {{
           const myCell = document.createElement("div");
           myCell.className = "myCell";
 
-          if (myMap[myYpos][myXpos] === 1) {
+          if (myMap[myYpos][myXpos] === 1) {{
             myCell.classList.add("myWall");
-          }
+          }}
 
-          if (myXpos === myExitX && myYpos === myExitY) {
+          if (myXpos === myExitX && myYpos === myExitY) {{
             myCell.classList.add("myExit");
-            myCell.textContent = "★";
-          }
+            const myExit = document.createElement("img");
+            myExit.src = myExitImage;
+            myExit.alt = "Maze exit";
+            myCell.appendChild(myExit);
+          }}
 
-          if (myXpos === myX && myYpos === myY) {
+          if (myXpos === myX && myYpos === myY) {{
             myCell.className = "myCell myPlayer";
-            myCell.textContent = "P";
-          }
+            const myPlayer = document.createElement("img");
+            myPlayer.src = myPlayerImage;
+            myPlayer.alt = "Player";
+            myCell.appendChild(myPlayer);
+          }}
 
           myMaze.appendChild(myCell);
-        }
-      }
-    }
+        }}
+      }}
+    }}
 
-    function myMove(myChangeX, myChangeY) {
+    function myMove(myChangeX, myChangeY) {{
       const myNewX = myX + myChangeX;
       const myNewY = myY + myChangeY;
 
-      if (myNewX < 0 || myNewX > 6 || myNewY < 0 || myNewY > 6) {
+      if (myNewX < 0 || myNewX > 6 || myNewY < 0 || myNewY > 6) {{
         return;
-      }
+      }}
 
-      if (myMap[myNewY][myNewX] === 1) {
+      if (myMap[myNewY][myNewX] === 1) {{
         document.getElementById("myMessage").textContent = "You hit a wall!";
         return;
-      }
+      }}
 
       myX = myNewX;
       myY = myNewY;
       myDraw();
 
-      if (myX === myExitX && myY === myExitY) {
+      if (myX === myExitX && myY === myExitY) {{
         document.getElementById("myMessage").textContent = "You escaped the maze!";
-      } else {
+      }} else {{
         document.getElementById("myMessage").textContent = "Keep going to the green exit!";
-      }
-    }
+      }}
+    }}
 
-    function myReset() {
+    function myReset() {{
       myX = 0;
       myY = 0;
       myDraw();
       document.getElementById("myMessage").textContent = "Maze reset. Find the exit!";
-    }
+    }}
 
-    document.onkeydown = function(myEvent) {
+    document.onkeydown = function(myEvent) {{
       if (myEvent.key === "ArrowLeft") myMove(-1, 0);
       if (myEvent.key === "ArrowRight") myMove(1, 0);
       if (myEvent.key === "ArrowUp") myMove(0, -1);
       if (myEvent.key === "ArrowDown") myMove(0, 1);
-    };
+    }};
 
     myDraw();
   </script>
 </body>
-</html>'''
+</html>
+'''
+
+path = Path("/mnt/data/t2a24-maze-fred.html")
+path.write_text(html, encoding="utf-8")
+print(f"Updated maze with built-in player and exit images: {path} ({path.stat().st_size:,} bytes)")
 
