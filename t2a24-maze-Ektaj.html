@@ -1,4 +1,3 @@
-from pathlib import Path
 
 html = '''<!DOCTYPE html>
 <html>
@@ -129,6 +128,3 @@ html = '''<!DOCTYPE html>
 </body>
 </html>'''
 
-path = Path("/mnt/data/t2a24-maze-fred.html")
-path.write_text(html, encoding="utf-8")
-print(f"Created simplified maze: {path} ({path.stat().st_size:,} bytes)")
