@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>t2a25-wasd-score-Ektaj.html</title>
+    <title>t2a25-wasd-score-fred.html</title>
 </head>
 
 <body id="myBody" style="background-color: lightcyan; background-repeat:repeat; background-size:80%;" onkeydown="{
@@ -83,7 +83,7 @@
 
 </script>
 
-<h1 align="center" style="color:darkblue;">t2a25-wasd-score-Ektaj.html</h1>
+<h1 align="center" style="color:darkblue;">t2a25-wasd-score-fred.html</h1>
 
 <input id="myText01" type="text" value="" size="50" placeholder="Feedback here">
 <br><br>
@@ -98,21 +98,17 @@
    }, 100)
 }">
 
-<br><br>
-
 <input type="button" value="Right" onTouchStart="{this.click(); event.preventDefault();}" onclick="{
    document.getElementById('myImg01').style.left = parseInt(document.getElementById('myImg01').style.left) + 10 + 'px'
    myCheckHit()
 }">
-
-<br><br>
 
 <input type="button" value="Down" onTouchStart="{this.click(); event.preventDefault();}" onclick="{
    document.getElementById('myImg01').style.top = parseInt(document.getElementById('myImg01').style.top) + 10 + 'px'
    myCheckHit()
 }">
 
-
+<br><br>
 
 <!-- Player image -->
 <img id="myImg01"
@@ -136,4 +132,5 @@ style="position:absolute; width:100px; height:80px; left:500px; top:400px;">
 
 </body>
 </html>
+
 
