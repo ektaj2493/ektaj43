@@ -6,7 +6,6 @@
 </head>
 
 <script>
-// global variables
 let myGlobalX = 0
 let myClock
 let myScore = 10
@@ -14,141 +13,193 @@ let myGun01
 let myGun02
 let myShooting = 1
 
-function myHitOther(my1,my2){
-   let left1 = parseInt(document.getElementById(my1).style.left)
-   let right1 = left1 + parseInt(document.getElementById(my1).style.width)
-   let top1 = parseInt(document.getElementById(my1).style.top)
-   let bottom1 = top1 + parseInt(document.getElementById(my1).style.height)
+function myHitOther(my1, my2){
+   let myObject1 = document.getElementById(my1)
+   let myObject2 = document.getElementById(my2)
 
-   let left2 = parseInt(document.getElementById(my2).style.left)
-   let right2 = left2 + parseInt(document.getElementById(my2).style.width)
-   let top2 = parseInt(document.getElementById(my2).style.top)
-   let bottom2 = top2 + parseInt(document.getElementById(my2).style.height)
+   let myLeft1 = parseInt(myObject1.style.left)
+   let myRight1 = myLeft1 + parseInt(myObject1.style.width)
+   let myTop1 = parseInt(myObject1.style.top)
+   let myBottom1 = myTop1 + parseInt(myObject1.style.height)
 
-   if (right1 >= left2 && bottom1 >= top2 && left1 <= right2 && top1 <= bottom2){
-      return true
-   }
-   return false
+   let myLeft2 = parseInt(myObject2.style.left)
+   let myRight2 = myLeft2 + parseInt(myObject2.style.width)
+   let myTop2 = parseInt(myObject2.style.top)
+   let myBottom2 = myTop2 + parseInt(myObject2.style.height)
+
+   return myRight1 >= myLeft2 &&
+          myBottom1 >= myTop2 &&
+          myLeft1 <= myRight2 &&
+          myTop1 <= myBottom2
 }
 
 function myCheckHit(){
-   document.all.myText01.value = myScore
+   document.getElementById('myText01').value = myScore
 
    if (myHitOther('myImg01','myImg02')){
       document.getElementById('myImg01').style.left = '20px'
-      document.all.myText01.value = 'You hit myImg02'
+      document.getElementById('myText01').value = 'You hit the mountain!'
       myScore -= 1
    }
 
    if (myHitOther('myImg01','myImg03')){
       document.getElementById('myImg01').style.left = '20px'
-      document.all.myText01.value = 'You hit myImg03'
+      document.getElementById('myText01').value = 'You hit the alien!'
       myScore -= 1
    }
 
    if (myHitOther('myBullet01','myImg03')){
       clearInterval(myGun01)
       document.getElementById('myBullet01').style.left = '-200px'
-      document.all.myText01.value = 'You shot myImg03'
+      document.getElementById('myText01').value = 'You hit the target!'
       myScore += 1
    }
 
    if (myHitOther('myBullet02','myImg03')){
       clearInterval(myGun02)
       document.getElementById('myBullet02').style.left = '-200px'
-      document.all.myText01.value = 'You shot myImg03'
+      document.getElementById('myText01').value = 'You hit the target!'
       myScore += 1
    }
 
+   document.getElementById('myText01').value =
+      'Score: ' + myScore + ' - ' +
+      (document.getElementById('myText01').value.includes('target') ? 'You hit the target!' : 'Keep going!')
+
    if (myScore <= 0){
-      document.all.myText01.value = 'You Lose score at zero!'
-      alert('Sorry you lose')
+      alert('Sorry, you lose!')
       location.reload()
    }
 
    if (myHitOther('myImg01','myImg04')){
-      document.all.myText01.value = 'You hit myImg04 and you win the game!'
-      alert('You Win, now go to the next level')
-      document.getElementById('myImg01').style.left = '20px'
-      location = 'https://www.google.ca'
+      alert('You win!')
+      location.reload()
+   }
+}
+
+function myMoveRight(){
+   document.getElementById('myImg01').style.left =
+      parseInt(document.getElementById('myImg01').style.left) + 10 + 'px'
+   myCheckHit()
+}
+
+function myMoveDown(){
+   document.getElementById('myImg01').style.top =
+      parseInt(document.getElementById('myImg01').style.top) + 10 + 'px'
+   myCheckHit()
+}
+
+function myShoot(){
+   let myPlayer = document.getElementById('myImg01')
+
+   if (myShooting == 1){
+      let myBullet = document.getElementById('myBullet01')
+      clearInterval(myGun01)
+
+      myBullet.style.left = parseInt(myPlayer.style.left) + 90 + 'px'
+      myBullet.style.top = parseInt(myPlayer.style.top) + 35 + 'px'
+
+      myGun01 = setInterval(function(){
+         myBullet.style.left = parseInt(myBullet.style.left) + 10 + 'px'
+
+         if (parseInt(myBullet.style.left) > 800){
+            clearInterval(myGun01)
+            myBullet.style.left = '-200px'
+         }
+
+         myCheckHit()
+      }, 20)
+
+      myShooting = 2
+   }
+   else{
+      let myBullet = document.getElementById('myBullet02')
+      clearInterval(myGun02)
+
+      myBullet.style.left = parseInt(myPlayer.style.left) + 90 + 'px'
+      myBullet.style.top = parseInt(myPlayer.style.top) + 35 + 'px'
+
+      myGun02 = setInterval(function(){
+         myBullet.style.left = parseInt(myBullet.style.left) + 10 + 'px'
+
+         if (parseInt(myBullet.style.left) > 800){
+            clearInterval(myGun02)
+            myBullet.style.left = '-200px'
+         }
+
+         myCheckHit()
+      }, 20)
+
+      myShooting = 1
    }
 }
 </script>
 
-<body id="myBody" style="background-color:lightblue; background-repeat:repeat; background-size:80%;"
-background="myBackground01.jpg"
+<body id="myBody"
+style="background-color:lightblue; background-repeat:repeat; background-size:80%;"
 onkeydown="{
-   document.all.myText01.value = event.key
-
    if (event.key == 'd'){
-      document.getElementById('myImg01').style.left = parseInt(document.getElementById('myImg01').style.left) + 10 + 'px'
+      myMoveRight()
    }
 
    if (event.key == 's'){
-      document.getElementById('myImg01').style.top = parseInt(document.getElementById('myImg01').style.top) + 10 + 'px'
+      myMoveDown()
    }
-
-   myCheckHit()
 }">
 
-<h1 align="center"><font color="yellow">t2a26-bullet-fred.html</font></h1>
+<h1 align="center">
+<font color="blue">t2a26-bullet-fred.html</font>
+</h1>
 
-<input id="myText01" type="text" value="" size="50" placeholder="Feedback here">
+<input id="myText01" type="text" value="Score: 10" size="50">
 <br><br>
 
-<!-- Buttons are side by side -->
 <input type="button" value="Auto Background Left" onclick="{
    clearInterval(myClock)
    myClock = setInterval(function(){
       myGlobalX -= 5
-      document.getElementById('myBody').style.backgroundPosition = myGlobalX + 'px 0px'
+      document.getElementById('myBody').style.backgroundPosition =
+         myGlobalX + 'px 0px'
    }, 100)
 }">
 
-<input type="button" value="Right" onTouchStart="{this.click(); event.preventDefault();}" onclick="{
-   document.getElementById('myImg01').style.left = parseInt(document.getElementById('myImg01').style.left) + 10 + 'px'
-   myCheckHit()
-}">
+<input type="button" value="Right" onclick="myMoveRight()">
 
-<input type="button" value="Down" onTouchStart="{this.click(); event.preventDefault();}" onclick="{
-   document.getElementById('myImg01').style.top = parseInt(document.getElementById('myImg01').style.top) + 10 + 'px'
-   myCheckHit()
-}">
+<input type="button" value="Down" onclick="myMoveDown()">
 
-<input type="button" value="Shoot" onTouchStart="{this.click(); event.preventDefault();}" onclick="{
-   if (myShooting > 2){myShooting = 1}
-
-   if (myShooting == 1){
-      myShooting += 1
-      document.getElementById('myBullet01').style.left = document.getElementById('myImg01').style.left
-      document.getElementById('myBullet01').style.top = document.getElementById('myImg01').style.top
-      clearInterval(myGun01)
-      myGun01 = setInterval(function(){
-         document.getElementById('myBullet01').style.left = parseInt(document.getElementById('myBullet01').style.left) + 10 + 'px'
-         myCheckHit()
-      }, 20)
-   }
-   else if (myShooting == 2){
-      myShooting += 1
-      document.getElementById('myBullet02').style.left = document.getElementById('myImg01').style.left
-      document.getElementById('myBullet02').style.top = document.getElementById('myImg01').style.top
-      clearInterval(myGun02)
-      myGun02 = setInterval(function(){
-         document.getElementById('myBullet02').style.left = parseInt(document.getElementById('myBullet02').style.left) + 10 + 'px'
-         myCheckHit()
-      }, 20)
-   }
-}">
+<input type="button" value="Shoot" onclick="myShoot()">
 
 <br><br>
 
-<img id="myImg01" src="myImgNew.jpg" style="position:absolute; width:100px; height:80px; left:10px; top:190px;">
-<img id="myImg02" src="myImgNew.jpg" style="position:absolute; width:100px; height:80px; left:350px; top:190px;">
-<img id="myImg03" src="myImgNew.jpg" style="position:absolute; width:100px; height:80px; left:500px; top:190px;">
-<img id="myImg04" src="myImgNew.jpg" style="position:absolute; width:100px; height:80px; left:500px; top:400px;">
+<!-- Player spaceship -->
+<img id="myImg01"
+src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'%3E%3Cpath fill='%232b65ec' d='M5 40 L75 5 L95 40 L75 75 Z'/%3E%3Cpath fill='%23ffffff' d='M35 40 L65 20 L65 60 Z'/%3E%3C/svg%3E"
+style="position:absolute; width:100px; height:80px; left:10px; top:190px;">
 
-<img id="myBullet01" src="myImgNew.jpg" style="position:absolute; width:10px; height:10px; left:130px; top:190px;">
-<img id="myBullet02" src="myImgNew.jpg" style="position:absolute; width:10px; height:10px; left:150px; top:190px;">
+<!-- Mountain -->
+<img id="myImg02"
+src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'%3E%3Cpath fill='%23666' d='M0 80 L40 5 L60 40 L75 20 L100 80 Z'/%3E%3Cpath fill='white' d='M40 5 L29 27 L42 22 L50 31 L60 40 Z'/%3E%3C/svg%3E"
+style="position:absolute; width:100px; height:80px; left:350px; top:190px;">
+
+<!-- Alien target -->
+<img id="myImg03"
+src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'%3E%3Cellipse cx='50' cy='40' rx='38' ry='30' fill='%2333bb55'/%3E%3Ccircle cx='37' cy='32' r='7' fill='white'/%3E%3Ccircle cx='63' cy='32' r='7' fill='white'/%3E%3Ccircle cx='37' cy='32' r='3' fill='black'/%3E%3Ccircle cx='63' cy='32' r='3' fill='black'/%3E%3Cpath d='M35 53 Q50 65 65 53' stroke='black' fill='none' stroke-width='3'/%3E%3C/svg%3E"
+style="position:absolute; width:100px; height:80px; left:500px; top:190px;">
+
+<!-- Finish flag -->
+<img id="myImg04"
+src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'%3E%3Cpath d='M20 5 V75' stroke='black' stroke-width='5'/%3E%3Cpath fill='%23ff3333' d='M23 7 H85 L65 28 H23 Z'/%3E%3Cpath fill='%23ff3333' d='M23 35 H85 L65 55 H23 Z'/%3E%3C/svg%3E"
+style="position:absolute; width:100px; height:80px; left:500px; top:400px;">
+
+<!-- Bullets -->
+<img id="myBullet01"
+src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='5' fill='orange'/%3E%3C/svg%3E"
+style="position:absolute; width:10px; height:10px; left:-200px; top:190px;">
+
+<img id="myBullet02"
+src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='5' fill='red'/%3E%3C/svg%3E"
+style="position:absolute; width:10px; height:10px; left:-200px; top:190px;">
 
 </body>
 </html>
+
