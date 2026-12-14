@@ -1,6 +1,4 @@
-from pathlib import Path
-
-html = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -203,8 +201,5 @@ async function myLoadJson() {
 </script>
 </body>
 </html>
-'''
 
-path = Path("/mnt/data/t2a19-json-fred.html")
-path.write_text(html, encoding="utf-8")
-print(f"Created updated image-only page: {path} ({path.stat().st_size:,} bytes)")
+
